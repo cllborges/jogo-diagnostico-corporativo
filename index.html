@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <!-- Biblioteca para gerar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #00f3ff; /* Ciano Neon */
+            --secondary: #bc13fe; /* Roxo Neon */
+            --bg-color: #0b0c15;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass: rgba(255, 255, 255, 0.1);
+            --success: #00ff9d;
+            --error: #ff0055;
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(188, 19, 254, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.15) 0%, transparent 25%);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 900px;
+            height: 95vh;
+            position: relative;
+            background: rgba(11, 12, 21, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .score-box {
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            background: rgba(0,0,0,0.3);
+            padding: 5px 15px;
+            border-radius: 5px;
+            border: 1px solid var(--secondary);
+        }
+
+        /* TELAS */
+        .screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active { display: flex; }
+
+        /* TELA 1: INTRO */
+        .intro-content { text-align: center; max-width: 600px; }
+        h1 { font-family: 'Orbitron'; font-size: 3rem; margin-bottom: 10px; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p { font-size: 1.2rem; line-height: 1.6; color: #ccc; margin-bottom: 30px; }
+        
+        .btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: 'Orbitron';
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+        .btn:hover { background: var(--primary); color: #000; box-shadow: 0 0 30px var(--primary); transform: scale(1.05); }
+
+        /* TELA 2: GAME (CARDS) */
+        .card-container {
+            width: 400px;
+            height: 250px;
+            perspective: 1000px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .problem-card {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.5s ease, opacity 0.3s ease;
+            position: absolute;
+            top: 0; left: 0;
+        }
+
+        .card-icon { font-size: 3rem; margin-bottom: 15px; }
+        .card-text { font-size: 1.3rem; font-weight: 300; color: #fff; }
+
+        .controls { display: flex; gap: 30px; }
+
+        .btn-decision {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid #555;
+        }
+
+        .btn-dp { border-color: var(--secondary); color: var(--secondary); }
+        .btn-dp:hover { background: var(--secondary); color: #fff; box-shadow: 0 0 20px var(--secondary); transform: scale(1.1); }
+        
+        .btn-bp { border-color: var(--primary); color: var(--primary); }
+        .btn-bp:hover { background: var(--primary); color: #000; box-shadow: 0 0 20px var(--primary); transform: scale(1.1); }
+
+        .label-decision {
+            position: absolute;
+            top: -40px; width: 100%; text-align: center;
+            font-family: 'Orbitron'; font-size: 0.9rem; letter-spacing: 1px; color: #888;
+        }
+
+        /* TELA 3: STRATEGY LAB */
+        .form-container { width: 80%; max-width: 600px; display: flex; flex-direction: column; gap: 15px; }
+        
+        label { color: var(--primary); font-family: 'Orbitron'; font-size: 0.9rem; margin-bottom: 5px; display: block;}
+        
+        select, textarea, input {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #444;
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Roboto'; font-size: 1rem;
+            outline: none; transition: 0.3s;
+        }
+        
+        select:focus, textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 243, 255, 0.1); }
+
+        /* TELA 4: RESULTADO */
+        .result-card {
+            background: #fff;
+            color: #000;
+            padding: 40px;
+            border-radius: 10px;
+            width: 100%; max-width: 500px;
+            text-align: left;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.3);
+        }
+        
+        .result-header { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;}
+        .stamp { 
+            position: absolute; bottom: 20px; right: 20px; 
+            border: 3px solid var(--secondary); color: var(--secondary); 
+            padding: 5px 10px; font-weight: bold; font-family: 'Orbitron'; 
+            transform: rotate(-10deg); opacity: 0.8; font-size: 1.5rem;
+        }
+
+        /* FEEDBACK ANIMATION */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideOutLeft { to { transform: translateX(-150%) rotate(-20deg); opacity: 0; } }
+        @keyframes slideOutRight { to { transform: translateX(150%) rotate(20deg); opacity: 0; } }
+        
+        .feedback-msg {
+            position: absolute; top: 20%; 
+            font-family: 'Orbitron'; font-size: 2rem; font-weight: bold;
+            z-index: 100; text-shadow: 0 0 10px #000;
+            opacity: 0; transition: 0.3s;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <header>
+        <div class="logo">HR COMMAND <span style="color:#fff">CENTER</span></div>
+        <div class="score-box">XP: <span id="score">0</span></div>
+    </header>
+
+    <!-- TELA 1: INTRO -->
+    <div id="screen-intro" class="screen active">
+        <div class="intro-content">
+            <h1>DIAGNÓSTICO CORPORATIVO</h1>
+            <p>Diretor, sua caixa de entrada está cheia de problemas. Sua missão é classificar:</p>
+            <p><strong style="color:var(--secondary)">🤖 ROBÔ (DP):</strong> Regras, Leis, Cálculos, Burocracia.<br>
+            <strong style="color:var(--primary)">🧠 HUMANO (BP):</strong> Cultura, Clima, Estratégia, Liderança.</p>
+            <button class="btn" onclick="startGame()">INICIAR TRIAGEM</button>
+        </div>
+    </div>
+
+    <!-- TELA 2: CLASSIFICAÇÃO -->
+    <div id="screen-game" class="screen">
+        <div id="feedback-display" class="feedback-msg"></div>
+        
+        <div class="card-container" id="card-spot">
+            <!-- Cards injetados via JS -->
+        </div>
+
+        <div class="controls">
+            <div style="text-align:center">
+                <div class="label-decision" style="color:var(--secondary)">BUROCRACIA</div>
+                <button class="btn-decision btn-dp" onclick="makeDecision('DP')">🤖</button>
+            </div>
+            <div style="text-align:center">
+                <div class="label-decision" style="color:var(--primary)">ESTRATÉGIA</div>
+                <button class="btn-decision btn-bp" onclick="makeDecision('BP')">🧠</button>
+            </div>
+        </div>
+        <p style="margin-top: 30px; color:#666; font-size: 0.9rem;">Analise o card e clique no ícone correspondente.</p>
+    </div>
+
+    <!-- TELA 3: LABORATÓRIO ESTRATÉGICO -->
+    <div id="screen-lab" class="screen">
+        <h2 style="font-family:'Orbitron'; color:var(--primary)">LABORATÓRIO DE SOLUÇÕES</h2>
+        <p>A triagem terminou. Agora, escolha um problema e crie uma solução com a identidade da sua marca.</p>
+        
+        <div class="form-container">
+            <div>
+                <label>SUA EMPRESA:</label>
+                <select id="company-select">
+                    <option value="" disabled selected>Selecione...</option>
+                    <option value="Beautiful Nails">Beautiful Nails</option>
+                    <option value="LúminaHair">LúminaHair</option>
+                    <option value="Vellk">Vellk</option>
+                    <option value="EnergiaFlux">EnergiaFlux</option>
+                    <option value="Le Vigne Rosé">Le Vigne Rosé</option>
+                    <option value="GFG">GFG</option>
+                    <option value="CordLab">CordLab</option>
+                    <option value="Lunea">Lunea</option>
+                    <option value="Santegan Calçados">Santegan Calçados</option>
+                </select>
+            </div>
+
+            <div>
+                <label>PROBLEMA ESTRATÉGICO (BP) ESCOLHIDO:</label>
+                <select id="problem-select">
+                    <!-- Preenchido via JS com problemas BP -->
+                    <option>Ninguém dá ideias novas</option>
+                    <option>Fofoca de Falência (Rádio Peão)</option>
+                    <option>Chefe gritando com equipe</option>
+                    <option>Guerra entre Vendas e MKT</option>
+                </select>
+            </div>
+
+            <div>
+                <label>SUA SOLUÇÃO (BUSINESS PARTNER):</label>
+                <textarea id="solution-text" rows="4" placeholder="Descreva sua ação. Ex: Criar um Hackathon, Café com Ideias... Lembre-se: Sem aumentar salário!"></textarea>
+            </div>
+
+            <button class="btn" style="width:100%" onclick="generateReport()">GERAR RELATÓRIO</button>
+        </div>
+    </div>
+
+    <!-- TELA 4: RESULTADO -->
+    <div id="screen-result" class="screen">
+        <h2 style="font-family:'Orbitron'; margin-bottom: 20px;">CONSULTORIA CONCLUÍDA</h2>
+        
+        <!-- Área para download PDF -->
+        <div id="report-content" class="result-card">
+            <div class="result-header">
+                <strong>RELATÓRIO TÉCNICO</strong>
+                <span>#RH4.0</span>
+            </div>
+            <p><strong>EMPRESA:</strong> <span id="res-company"></span></p>
+            <p><strong>DIAGNÓSTICO:</strong> <span id="res-problem"></span></p>
+            <hr style="border:0; border-top:1px dashed #ccc; margin:15px 0;">
+            <p><strong>SOLUÇÃO PROPOSTA:</strong></p>
+            <p id="res-solution" style="font-family:'Courier New'; color:#333; font-style: italic;"></p>
+            <div class="stamp">APROVADO</div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn" style="font-size: 1rem; padding: 10px 20px; background:var(--secondary); color:#fff; border:none;" onclick="downloadPDF()">BAIXAR PDF</button>
+            <button class="btn" style="font-size: 1rem; padding: 10px 20px;" onclick="location.reload()">NOVA CONSULTORIA</button>
+        </div>
+        <p style="margin-top:10px; color:#aaa; font-size: 0.8rem;">Clique em baixar para salvar o relatório oficial.</p>
+    </div>
+
+</div>
+
+<script>
+    // DADOS
+    const problems = [
+        { text: "Erro no Vale-Transporte", type: "DP", icon: "🚌" },
+        { text: "Fofoca no corredor (Rádio Peão)", type: "BP", icon: "💬" },
+        { text: "Cálculo de Férias vencidas", type: "DP", icon: "🏖️" },
+        { text: "Chefe gritando com equipe", type: "BP", icon: "📢" },
+        { text: "Ninguém dá ideias novas", type: "BP", icon: "💡" },
+        { text: "Atestado Médico (Lançamento)", type: "DP", icon: "📝" },
+        { text: "Briga entre Vendas e MKT", type: "BP", icon: "🥊" },
+        { text: "Recolhimento do FGTS", type: "DP", icon: "💰" }
+    ];
+
+    let currentCardIndex = 0;
+    let score = 0;
+
+    // NAVEGAÇÃO
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startGame() {
+        score = 0;
+        currentCardIndex = 0;
+        document.getElementById('score').innerText = score;
+        renderCard();
+        showScreen('screen-game');
+    }
+
+    // GAME LOGIC
+    function renderCard() {
+        const container = document.getElementById('card-spot');
+        container.innerHTML = ''; // Limpa
+
+        if (currentCardIndex >= problems.length) {
+            setTimeout(() => showScreen('screen-lab'), 500);
+            return;
+        }
+
+        const data = problems[currentCardIndex];
+        const card = document.createElement('div');
+        card.className = 'problem-card';
+        card.innerHTML = `
+            <div class="card-icon">${data.icon}</div>
+            <div class="card-text">${data.text}</div>
+        `;
+        container.appendChild(card);
+    }
+
+    function makeDecision(choice) {
+        const card = document.querySelector('.problem-card');
+        const data = problems[currentCardIndex];
+        const feedback = document.getElementById('feedback-display');
+
+        // Animação de saída
+        if (choice === 'DP') {
+            card.style.animation = 'slideOutLeft 0.5s forwards';
+        } else {
+            card.style.animation = 'slideOutRight 0.5s forwards';
+        }
+
+        // Validação
+        if (choice === data.type) {
+            score += 100;
+            feedback.innerText = "CORRETO!";
+            feedback.style.color = "var(--success)";
+        } else {
+            feedback.innerText = "ERRO!";
+            feedback.style.color = "var(--error)";
+        }
+
+        feedback.style.opacity = 1;
+        document.getElementById('score').innerText = score;
+
+        setTimeout(() => {
+            feedback.style.opacity = 0;
+            currentCardIndex++;
+            renderCard();
+        }, 500);
+    }
+
+    // RELATÓRIO
+    function generateReport() {
+        const company = document.getElementById('company-select').value;
+        const problem = document.getElementById('problem-select').value;
+        const solution = document.getElementById('solution-text').value;
+
+        if (!company || !solution) {
+            alert("Por favor, preencha todos os campos da consultoria.");
+            return;
+        }
+
+        document.getElementById('res-company').innerText = company;
+        document.getElementById('res-problem').innerText = problem;
+        document.getElementById('res-solution').innerText = solution;
+
+        showScreen('screen-result');
+    }
+
+    // FUNÇÃO DOWNLOAD PDF
+    function downloadPDF() {
+        const element = document.getElementById('report-content');
+        const company = document.getElementById('res-company').innerText;
+        
+        // Opções para o html2pdf
+        const opt = {
+            margin:       0.5,
+            filename:     `Relatorio_Consultoria_${company.replace(/\s+/g, '_')}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2 },
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        // Executa a conversão
+        html2pdf().set(opt).from(element).save();
+    }
+
+</script>
+
+</body>
+</html>
