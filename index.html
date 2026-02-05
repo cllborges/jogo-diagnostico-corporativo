@@ -3,451 +3,448 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR Command Center</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
-    <!-- Biblioteca para gerar PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <title>Mapeamento de Processos Industriais</title>
+    
+    <!-- Tailwind CSS para o visual moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React e ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel para traduzir o código React no navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
     <style>
-        :root {
-            --primary: #00f3ff; /* Ciano Neon */
-            --secondary: #bc13fe; /* Roxo Neon */
-            --bg-color: #0b0c15;
-            --card-bg: rgba(255, 255, 255, 0.05);
-            --glass: rgba(255, 255, 255, 0.1);
-            --success: #00ff9d;
-            --error: #ff0055;
-        }
-
-        * { box-sizing: border-box; user-select: none; }
-
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Roboto', sans-serif;
-            background-color: var(--bg-color);
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(188, 19, 254, 0.15) 0%, transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.15) 0%, transparent 25%);
-            color: #fff;
-            height: 100vh;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        #app {
-            width: 100%;
-            max-width: 900px;
-            height: 95vh;
-            position: relative;
-            background: rgba(11, 12, 21, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        /* HEADER */
-        header {
-            padding: 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 700;
-            font-size: 1.5rem;
-            color: var(--primary);
-            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
-        }
-
-        .score-box {
-            font-family: 'Orbitron', sans-serif;
-            color: #fff;
-            background: rgba(0,0,0,0.3);
-            padding: 5px 15px;
-            border-radius: 5px;
-            border: 1px solid var(--secondary);
-        }
-
-        /* TELAS */
-        .screen {
-            flex: 1;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .screen.active { display: flex; }
-
-        /* TELA 1: INTRO */
-        .intro-content { text-align: center; max-width: 600px; }
-        h1 { font-family: 'Orbitron'; font-size: 3rem; margin-bottom: 10px; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        p { font-size: 1.2rem; line-height: 1.6; color: #ccc; margin-bottom: 30px; }
+        /* Estilos personalizados */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
         
-        .btn {
-            background: transparent;
-            border: 2px solid var(--primary);
-            color: var(--primary);
-            padding: 15px 40px;
-            font-size: 1.2rem;
-            font-family: 'Orbitron';
-            cursor: pointer;
-            transition: 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            border-radius: 50px;
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        body { font-family: 'Inter', sans-serif; }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
         }
-        .btn:hover { background: var(--primary); color: #000; box-shadow: 0 0 30px var(--primary); transform: scale(1.05); }
-
-        /* TELA 2: GAME (CARDS) */
-        .card-container {
-            width: 400px;
-            height: 250px;
-            perspective: 1000px;
-            margin-bottom: 40px;
-            position: relative;
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
         }
-
-        .problem-card {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 30px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            transition: transform 0.5s ease, opacity 0.3s ease;
-            position: absolute;
-            top: 0; left: 0;
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
         }
-
-        .card-icon { font-size: 3rem; margin-bottom: 15px; }
-        .card-text { font-size: 1.3rem; font-weight: 300; color: #fff; }
-
-        .controls { display: flex; gap: 30px; }
-
-        .btn-decision {
-            width: 80px; height: 80px;
-            border-radius: 50%;
-            border: none;
-            font-size: 2rem;
-            cursor: pointer;
-            transition: 0.3s;
-            display: flex;
-            align-items: center; justify-content: center;
-            background: rgba(255,255,255,0.05);
-            border: 2px solid #555;
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
         }
-
-        .btn-dp { border-color: var(--secondary); color: var(--secondary); }
-        .btn-dp:hover { background: var(--secondary); color: #fff; box-shadow: 0 0 20px var(--secondary); transform: scale(1.1); }
-        
-        .btn-bp { border-color: var(--primary); color: var(--primary); }
-        .btn-bp:hover { background: var(--primary); color: #000; box-shadow: 0 0 20px var(--primary); transform: scale(1.1); }
-
-        .label-decision {
-            position: absolute;
-            top: -40px; width: 100%; text-align: center;
-            font-family: 'Orbitron'; font-size: 0.9rem; letter-spacing: 1px; color: #888;
+        .animate-spin-slow {
+            animation: spin 3s linear infinite;
         }
-
-        /* TELA 3: STRATEGY LAB */
-        .form-container { width: 80%; max-width: 600px; display: flex; flex-direction: column; gap: 15px; }
-        
-        label { color: var(--primary); font-family: 'Orbitron'; font-size: 0.9rem; margin-bottom: 5px; display: block;}
-        
-        select, textarea, input {
-            width: 100%;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid #444;
-            color: #fff;
-            padding: 15px;
-            border-radius: 8px;
-            font-family: 'Roboto'; font-size: 1rem;
-            outline: none; transition: 0.3s;
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
         
-        select:focus, textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 243, 255, 0.1); }
-
-        /* TELA 4: RESULTADO */
-        .result-card {
-            background: #fff;
-            color: #000;
-            padding: 40px;
-            border-radius: 10px;
-            width: 100%; max-width: 500px;
-            text-align: left;
-            position: relative;
-            box-shadow: 0 0 50px rgba(0, 243, 255, 0.3);
+        /* Ajuste para impressão */
+        @media print {
+            body { background: white; color: black; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .shadow-xl { box-shadow: none !important; }
+            .border-2 { border: 1px solid #ddd !important; }
         }
-        
-        .result-header { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;}
-        .stamp { 
-            position: absolute; bottom: 20px; right: 20px; 
-            border: 3px solid var(--secondary); color: var(--secondary); 
-            padding: 5px 10px; font-weight: bold; font-family: 'Orbitron'; 
-            transform: rotate(-10deg); opacity: 0.8; font-size: 1.5rem;
-        }
-
-        /* FEEDBACK ANIMATION */
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes slideOutLeft { to { transform: translateX(-150%) rotate(-20deg); opacity: 0; } }
-        @keyframes slideOutRight { to { transform: translateX(150%) rotate(20deg); opacity: 0; } }
-        
-        .feedback-msg {
-            position: absolute; top: 20%; 
-            font-family: 'Orbitron'; font-size: 2rem; font-weight: bold;
-            z-index: 100; text-shadow: 0 0 10px #000;
-            opacity: 0; transition: 0.3s;
-        }
-
     </style>
 </head>
-<body>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+    <div id="root"></div>
 
-<div id="app">
-    <header>
-        <div class="logo">HR COMMAND <span style="color:#fff">CENTER</span></div>
-        <div class="score-box">XP: <span id="score">0</span></div>
-    </header>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
 
-    <!-- TELA 1: INTRO -->
-    <div id="screen-intro" class="screen active">
-        <div class="intro-content">
-            <h1>DIAGNÓSTICO CORPORATIVO</h1>
-            <p>Diretor, sua caixa de entrada está cheia de problemas. Sua missão é classificar:</p>
-            <p><strong style="color:var(--secondary)">🤖 ROBÔ (DP):</strong> Regras, Leis, Cálculos, Burocracia.<br>
-            <strong style="color:var(--primary)">🧠 HUMANO (BP):</strong> Cultura, Clima, Estratégia, Liderança.</p>
-            <button class="btn" onclick="startGame()">INICIAR TRIAGEM</button>
-        </div>
-    </div>
+        // --- COMPONENTES DE ÍCONES (SVG) ---
+        // Recriando os ícones do Lucide manualmente para funcionar sem build
+        const IconBase = ({ children, className = "", size = 20 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+        );
 
-    <!-- TELA 2: CLASSIFICAÇÃO -->
-    <div id="screen-game" class="screen">
-        <div id="feedback-display" class="feedback-msg"></div>
-        
-        <div class="card-container" id="card-spot">
-            <!-- Cards injetados via JS -->
-        </div>
+        const Box = (p) => <IconBase {...p}><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></IconBase>;
+        const Settings = (p) => <IconBase {...p}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></IconBase>;
+        const Cpu = (p) => <IconBase {...p}><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></IconBase>;
+        const Activity = (p) => <IconBase {...p}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></IconBase>;
+        const Truck = (p) => <IconBase {...p}><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></IconBase>;
+        const Droplet = (p) => <IconBase {...p}><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></IconBase>;
+        const Layers = (p) => <IconBase {...p}><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></IconBase>;
+        const FileText = (p) => <IconBase {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></IconBase>;
+        const ShieldAlert = (p) => <IconBase {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></IconBase>;
+        const Wrench = (p) => <IconBase {...p}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></IconBase>;
+        const CheckCircle = (p) => <IconBase {...p}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></IconBase>;
+        const RotateCcw = (p) => <IconBase {...p}><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></IconBase>;
+        const ArrowRight = (p) => <IconBase {...p}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></IconBase>;
+        const Save = (p) => <IconBase {...p}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></IconBase>;
+        const AlertCircle = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></IconBase>;
+        const X = (p) => <IconBase {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></IconBase>;
+        const Printer = (p) => <IconBase {...p}><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></IconBase>;
+        const ChevronRight = (p) => <IconBase {...p}><polyline points="9 18 15 12 9 6"/></IconBase>;
 
-        <div class="controls">
-            <div style="text-align:center">
-                <div class="label-decision" style="color:var(--secondary)">BUROCRACIA</div>
-                <button class="btn-decision btn-dp" onclick="makeDecision('DP')">🤖</button>
-            </div>
-            <div style="text-align:center">
-                <div class="label-decision" style="color:var(--primary)">ESTRATÉGIA</div>
-                <button class="btn-decision btn-bp" onclick="makeDecision('BP')">🧠</button>
-            </div>
-        </div>
-        <p style="margin-top: 30px; color:#666; font-size: 0.9rem;">Analise o card e clique no ícone correspondente.</p>
-    </div>
+        // --- DADOS DO JOGO ---
+        const LEVELS = [
+            {
+                id: 1,
+                title: "Nível 1: Montagem de Drone Tático",
+                description: "Conceito Básico: Fluxo Linear de Montagem.",
+                difficulty: "Fácil",
+                correctSequence: [
+                    { id: 'start', type: 'start', label: 'Início: Recebimento', icon: Box },
+                    { id: 'l1_s1', type: 'process', label: 'Montagem do Chassi', icon: Settings },
+                    { id: 'l1_s2', type: 'process', label: 'Instalação dos Motores', icon: Cpu },
+                    { id: 'l1_s3', type: 'decision', label: 'Teste de Rotação OK?', icon: Activity },
+                    { id: 'l1_s4', type: 'process', label: 'Instalação da Câmera', icon: Box },
+                    { id: 'l1_s5', type: 'process', label: 'Embalagem Final', icon: Box },
+                    { id: 'end', type: 'end', label: 'Fim: Expedição', icon: Truck },
+                ]
+            },
+            {
+                id: 2,
+                title: "Nível 2: Linha de Envase Automatizada",
+                description: "Foco: Sequenciamento lógico de processo contínuo.",
+                difficulty: "Médio",
+                correctSequence: [
+                    { id: 'start', type: 'start', label: 'Início: Entrada Garrafas', icon: Box },
+                    { id: 'l2_s1', type: 'process', label: 'Higienização/Lavagem', icon: Droplet },
+                    { id: 'l2_s2', type: 'process', label: 'Enchimento (Envase)', icon: Layers },
+                    { id: 'l2_s3', type: 'process', label: 'Rosqueamento de Tampa', icon: Settings },
+                    { id: 'l2_s4', type: 'process', label: 'Rotulagem', icon: FileText },
+                    { id: 'l2_s5', type: 'decision', label: 'Peso/Nível Correto?', icon: Activity },
+                    { id: 'l2_s6', type: 'process', label: 'Encaixotamento', icon: Box },
+                    { id: 'l2_s7', type: 'process', label: 'Paletização', icon: Layers },
+                    { id: 'end', type: 'end', label: 'Fim: Estoque', icon: Truck },
+                ]
+            },
+            {
+                id: 3,
+                title: "Nível 3: Manutenção de Braço Robótico",
+                description: "Foco: Procedimentos de Segurança e Manutenção (NR-12).",
+                difficulty: "Difícil",
+                correctSequence: [
+                    { id: 'start', type: 'start', label: 'Início: Ordem de Serviço', icon: FileText },
+                    { id: 'l3_s1', type: 'process', label: 'Bloqueio Energético (LOTO)', icon: ShieldAlert },
+                    { id: 'l3_s2', type: 'process', label: 'Remoção de Proteções', icon: Settings },
+                    { id: 'l3_s3', type: 'process', label: 'Diagnóstico de Falha', icon: Activity },
+                    { id: 'l3_s4', type: 'process', label: 'Substituição do Servo', icon: Wrench },
+                    { id: 'l3_s5', type: 'decision', label: 'Teste de Movimento OK?', icon: Activity },
+                    { id: 'l3_s6', type: 'process', label: 'Recolocar Proteções', icon: Settings },
+                    { id: 'l3_s7', type: 'process', label: 'Desbloqueio e Liberação', icon: CheckCircle },
+                    { id: 'end', type: 'end', label: 'Fim: Encerramento O.S.', icon: FileText },
+                ]
+            }
+        ];
 
-    <!-- TELA 3: LABORATÓRIO ESTRATÉGICO -->
-    <div id="screen-lab" class="screen">
-        <h2 style="font-family:'Orbitron'; color:var(--primary)">LABORATÓRIO DE SOLUÇÕES</h2>
-        <p>A triagem terminou. Agora, escolha um problema e crie uma solução com a identidade da sua marca.</p>
-        
-        <div class="form-container">
-            <div>
-                <label>SUA EMPRESA:</label>
-                <select id="company-select">
-                    <option value="" disabled selected>Selecione...</option>
-                    <option value="Beautiful Nails">Beautiful Nails</option>
-                    <option value="LúminaHair">LúminaHair</option>
-                    <option value="Vellk">Vellk</option>
-                    <option value="EnergiaFlux">EnergiaFlux</option>
-                    <option value="Le Vigne Rosé">Le Vigne Rosé</option>
-                    <option value="GFG">GFG</option>
-                    <option value="CordLab">CordLab</option>
-                    <option value="Lunea">Lunea</option>
-                    <option value="Santegan Calçados">Santegan Calçados</option>
-                </select>
-            </div>
+        // --- LÓGICA DO APP ---
+        function App() {
+            const [currentLevelIndex, setCurrentLevelIndex] = useState(0);
+            const [gameHistory, setGameHistory] = useState([]);
+            const [showFinalReport, setShowFinalReport] = useState(false);
+            const [availableSteps, setAvailableSteps] = useState([]);
+            const [userSequence, setUserSequence] = useState([]);
+            const [status, setStatus] = useState('playing');
+            const [feedback, setFeedback] = useState('');
+            const [score, setScore] = useState(0);
+            const [attempts, setAttempts] = useState(0);
 
-            <div>
-                <label>PROBLEMA ESTRATÉGICO (BP) ESCOLHIDO:</label>
-                <select id="problem-select">
-                    <!-- Preenchido via JS com problemas BP -->
-                    <option>Ninguém dá ideias novas</option>
-                    <option>Fofoca de Falência (Rádio Peão)</option>
-                    <option>Chefe gritando com equipe</option>
-                    <option>Guerra entre Vendas e MKT</option>
-                </select>
-            </div>
+            const currentLevelData = LEVELS[currentLevelIndex];
 
-            <div>
-                <label>SUA SOLUÇÃO (BUSINESS PARTNER):</label>
-                <textarea id="solution-text" rows="4" placeholder="Descreva sua ação. Ex: Criar um Hackathon, Café com Ideias... Lembre-se: Sem aumentar salário!"></textarea>
-            </div>
+            useEffect(() => {
+                startLevel(currentLevelIndex);
+            }, [currentLevelIndex]);
 
-            <button class="btn" style="width:100%" onclick="generateReport()">GERAR RELATÓRIO</button>
-        </div>
-    </div>
+            const shuffle = (array) => [...array].sort(() => Math.random() - 0.5);
 
-    <!-- TELA 4: RESULTADO -->
-    <div id="screen-result" class="screen">
-        <h2 style="font-family:'Orbitron'; margin-bottom: 20px;">CONSULTORIA CONCLUÍDA</h2>
-        
-        <!-- Área para download PDF -->
-        <div id="report-content" class="result-card">
-            <div class="result-header">
-                <strong>RELATÓRIO TÉCNICO</strong>
-                <span>#RH4.0</span>
-            </div>
-            <p><strong>EMPRESA:</strong> <span id="res-company"></span></p>
-            <p><strong>DIAGNÓSTICO:</strong> <span id="res-problem"></span></p>
-            <hr style="border:0; border-top:1px dashed #ccc; margin:15px 0;">
-            <p><strong>SOLUÇÃO PROPOSTA:</strong></p>
-            <p id="res-solution" style="font-family:'Courier New'; color:#333; font-style: italic;"></p>
-            <div class="stamp">APROVADO</div>
-        </div>
+            const startLevel = (index) => {
+                const level = LEVELS[index];
+                const middleSteps = level.correctSequence.slice(1, -1);
+                setAvailableSteps(shuffle(middleSteps));
+                const initialSequence = [
+                    level.correctSequence[0],
+                    ...Array(middleSteps.length).fill(null),
+                    level.correctSequence[level.correctSequence.length - 1]
+                ];
+                setUserSequence(initialSequence);
+                setStatus('playing');
+                setFeedback('Arraste ou clique nas etapas para organizar o fluxo.');
+                setScore(0);
+                setAttempts(0);
+            };
 
-        <div style="display:flex; gap:10px; margin-top:20px;">
-            <button class="btn" style="font-size: 1rem; padding: 10px 20px; background:var(--secondary); color:#fff; border:none;" onclick="downloadPDF()">BAIXAR PDF</button>
-            <button class="btn" style="font-size: 1rem; padding: 10px 20px;" onclick="location.reload()">NOVA CONSULTORIA</button>
-        </div>
-        <p style="margin-top:10px; color:#aaa; font-size: 0.8rem;">Clique em baixar para salvar o relatório oficial.</p>
-    </div>
+            const handleStepClick = (step) => {
+                if (status !== 'playing') return;
+                const firstEmptyIndex = userSequence.findIndex(s => s === null);
+                if (firstEmptyIndex !== -1) {
+                    const newSequence = [...userSequence];
+                    newSequence[firstEmptyIndex] = step;
+                    setUserSequence(newSequence);
+                    setAvailableSteps(availableSteps.filter(s => s.id !== step.id));
+                }
+            };
 
-</div>
+            const handleRemoveStep = (index) => {
+                if (status !== 'playing') return;
+                const stepToRemove = userSequence[index];
+                if (index === 0 || index === userSequence.length - 1 || stepToRemove === null) return;
+                const newSequence = [...userSequence];
+                newSequence[index] = null;
+                setUserSequence(newSequence);
+                setAvailableSteps([...availableSteps, stepToRemove]);
+            };
 
-<script>
-    // DADOS
-    const problems = [
-        { text: "Erro no Vale-Transporte", type: "DP", icon: "🚌" },
-        { text: "Fofoca no corredor (Rádio Peão)", type: "BP", icon: "💬" },
-        { text: "Cálculo de Férias vencidas", type: "DP", icon: "🏖️" },
-        { text: "Chefe gritando com equipe", type: "BP", icon: "📢" },
-        { text: "Ninguém dá ideias novas", type: "BP", icon: "💡" },
-        { text: "Atestado Médico (Lançamento)", type: "DP", icon: "📝" },
-        { text: "Briga entre Vendas e MKT", type: "BP", icon: "🥊" },
-        { text: "Recolhimento do FGTS", type: "DP", icon: "💰" }
-    ];
+            const checkResult = () => {
+                const isFull = userSequence.every(s => s !== null);
+                if (!isFull) {
+                    setFeedback("Fluxograma incompleto. Preencha todos os espaços antes de validar.");
+                    return;
+                }
+                setAttempts(prev => prev + 1);
+                let correctCount = 0;
+                let isCorrect = true;
+                for (let i = 0; i < currentLevelData.correctSequence.length; i++) {
+                    if (userSequence[i].id !== currentLevelData.correctSequence[i].id) {
+                        isCorrect = false;
+                    } else {
+                        correctCount++;
+                    }
+                }
+                const calculatedScore = Math.round((correctCount / currentLevelData.correctSequence.length) * 100);
+                if (isCorrect) {
+                    setStatus('success');
+                    setScore(100);
+                    setFeedback("Excelente! Processo validado com sucesso.");
+                    const levelResult = {
+                        levelId: currentLevelData.id,
+                        title: currentLevelData.title,
+                        score: 100,
+                        attempts: attempts + 1
+                    };
+                    setGameHistory(prev => {
+                        const filtered = prev.filter(h => h.levelId !== currentLevelData.id);
+                        return [...filtered, levelResult];
+                    });
+                } else {
+                    setStatus('error');
+                    setScore(calculatedScore);
+                    setFeedback("Sequência incorreta. Analise a lógica e tente novamente.");
+                }
+            };
 
-    let currentCardIndex = 0;
-    let score = 0;
+            const handleNextLevel = () => {
+                if (currentLevelIndex < LEVELS.length - 1) {
+                    setCurrentLevelIndex(prev => prev + 1);
+                } else {
+                    setShowFinalReport(true);
+                }
+            };
 
-    // NAVEGAÇÃO
-    function showScreen(id) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-    }
+            const renderIcon = (IconComponent, className) => {
+                if (!IconComponent) return null;
+                return <IconComponent className={className} size={20} />;
+            };
 
-    function startGame() {
-        score = 0;
-        currentCardIndex = 0;
-        document.getElementById('score').innerText = score;
-        renderCard();
-        showScreen('screen-game');
-    }
+            // --- TELA DE RELATÓRIO FINAL ---
+            if (showFinalReport) {
+                const totalScore = Math.round(gameHistory.reduce((acc, curr) => acc + curr.score, 0) / LEVELS.length);
+                return (
+                    <div className="min-h-screen bg-white text-slate-900 font-sans p-8 flex flex-col items-center">
+                        <div className="max-w-3xl w-full bg-white border-2 border-slate-200 p-8 shadow-xl rounded-xl no-print:shadow-none no-print:border-none">
+                            <div className="border-b-2 border-slate-800 pb-6 mb-6 flex justify-between items-start">
+                                <div>
+                                    <h1 className="text-4xl font-bold text-slate-900 uppercase tracking-tighter mb-2">Relatório de Desempenho</h1>
+                                    <p className="text-slate-500">Curso: Auxiliar de Linha de Produção | Módulo: Mapeamento de Processos</p>
+                                </div>
+                                <div className="text-right hidden md:block">
+                                    <p className="text-sm text-slate-400">Gerado em: {new Date().toLocaleDateString()}</p>
+                                </div>
+                                <div className="no-print">
+                                    <button onClick={() => window.print()} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center gap-2 font-medium">
+                                        <Printer size={18} /> Salvar PDF / Imprimir
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="bg-slate-50 rounded-lg p-6 mb-8 border border-slate-200">
+                                <h2 className="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
+                                    <Activity className="text-blue-600" /> Análise Geral
+                                </h2>
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    <div className="p-4 bg-white rounded border border-slate-200 text-center">
+                                        <span className="block text-3xl font-bold text-blue-600">{LEVELS.length}</span>
+                                        <span className="text-xs text-slate-500 uppercase font-bold">Níveis Completos</span>
+                                    </div>
+                                    <div className="p-4 bg-white rounded border border-slate-200 text-center">
+                                        <span className={`block text-3xl font-bold ${totalScore >= 70 ? 'text-green-600' : 'text-yellow-600'}`}>
+                                            {totalScore}%
+                                        </span>
+                                        <span className="text-xs text-slate-500 uppercase font-bold">Aproveitamento Global</span>
+                                    </div>
+                                    <div className="p-4 bg-white rounded border border-slate-200 text-center">
+                                        <span className="block text-3xl font-bold text-slate-700">
+                                            {gameHistory.reduce((acc, curr) => acc + curr.attempts, 0)}
+                                        </span>
+                                        <span className="text-xs text-slate-500 uppercase font-bold">Total Tentativas</span>
+                                    </div>
+                                    <div className="p-4 bg-white rounded border border-slate-200 text-center">
+                                        <span className="block text-3xl font-bold text-slate-700">Apto</span>
+                                        <span className="text-xs text-slate-500 uppercase font-bold">Status Final</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="mb-8">
+                                <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-200 pb-2">Detalhamento por Cenário</h3>
+                                <div className="space-y-4">
+                                    {gameHistory.map((result, idx) => (
+                                        <div key={idx} className="flex items-center justify-between p-4 bg-white border-l-4 border-blue-500 shadow-sm rounded-r">
+                                            <div>
+                                                <h4 className="font-bold text-slate-800">{result.title}</h4>
+                                                <p className="text-sm text-slate-500">Tentativas para conclusão: {result.attempts}</p>
+                                            </div>
+                                            <div className="flex items-center gap-4">
+                                                <div className="text-right">
+                                                    <span className="block font-bold text-lg text-green-600">{result.score}%</span>
+                                                    <span className="text-xs text-slate-400">Assertividade</span>
+                                                </div>
+                                                {result.attempts === 1 ? <CheckCircle className="text-green-500" /> : <AlertCircle className="text-yellow-500" />}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="mt-12 pt-8 border-t border-slate-200 flex flex-col md:flex-row justify-between items-end gap-8">
+                                <div className="w-full md:w-1/2">
+                                    <p className="text-sm text-slate-600 mb-8 italic">"A qualidade de um produto é diretamente proporcional à organização do seu processo produtivo."</p>
+                                </div>
+                                <div className="w-full md:w-1/3 text-center">
+                                    <div className="border-b border-slate-400 mb-2"></div>
+                                    <p className="text-xs text-slate-500 uppercase">Assinatura do Instrutor</p>
+                                </div>
+                            </div>
+                            <div className="mt-8 text-center no-print">
+                                <button onClick={() => window.location.reload()} className="text-slate-500 hover:text-blue-600 underline text-sm">Reiniciar Simulação</button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
 
-    // GAME LOGIC
-    function renderCard() {
-        const container = document.getElementById('card-spot');
-        container.innerHTML = ''; // Limpa
+            // --- TELA DO JOGO (PADRÃO) ---
+            return (
+                <div className="min-h-screen bg-slate-900 text-slate-100 font-sans p-2 md:p-6 flex flex-col items-center">
+                    <header className="w-full max-w-6xl mb-6 flex flex-col md:flex-row justify-between items-center border-b border-slate-700 pb-4">
+                        <div>
+                            <h1 className="text-2xl font-bold text-cyan-400 tracking-tight flex items-center gap-2">
+                                <Settings className="animate-spin-slow" /> Mapeamento de Processos Industriais
+                            </h1>
+                            <div className="flex items-center gap-2 mt-1">
+                                <span className="px-2 py-0.5 rounded bg-cyan-900/50 text-cyan-300 text-xs font-bold border border-cyan-800">{currentLevelData.title}</span>
+                                <span className="text-slate-400 text-xs hidden md:inline-block">- {currentLevelData.description}</span>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4 mt-4 md:mt-0">
+                            <div className="text-right mr-4 hidden md:block">
+                                <span className="block text-xs text-slate-400">Nível</span>
+                                <span className="block text-xl font-bold text-white">{currentLevelIndex + 1} / {LEVELS.length}</span>
+                            </div>
+                            <div className="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 text-center min-w-[100px]">
+                                <span className="text-xs uppercase tracking-wider text-slate-400 block">Score Atual</span>
+                                <span className={`text-xl font-bold ${score === 100 ? 'text-green-400' : score > 0 ? 'text-yellow-400' : 'text-slate-200'}`}>{score}%</span>
+                            </div>
+                        </div>
+                    </header>
 
-        if (currentCardIndex >= problems.length) {
-            setTimeout(() => showScreen('screen-lab'), 500);
-            return;
+                    <main className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <section className="lg:col-span-8 bg-slate-800/50 rounded-xl border border-slate-700 p-6 shadow-2xl relative">
+                            <div className="absolute top-0 left-0 w-full h-1 bg-slate-700">
+                                <div className="h-full bg-cyan-500 transition-all duration-500" style={{ width: `${((currentLevelIndex + 1) / LEVELS.length) * 100}%` }}></div>
+                            </div>
+                            <div className="flex justify-between items-center mb-6 pt-2">
+                                <h2 className="text-lg font-semibold text-slate-200 flex items-center gap-2"><Activity size={18} className="text-cyan-400" /> Linha de Montagem</h2>
+                                <button onClick={() => startLevel(currentLevelIndex)} className="text-xs flex items-center gap-1 text-slate-400 hover:text-white transition-colors"><RotateCcw size={14} /> Resetar Nível</button>
+                            </div>
+
+                            <div className="space-y-3 pb-20">
+                                {userSequence.map((step, index) => (
+                                    <div key={index} className="flex flex-col items-center relative group">
+                                        {index > 0 && (
+                                            <div className="h-4 w-0.5 bg-slate-600 my-0.5 relative">
+                                                <ArrowRight size={10} className="absolute -bottom-1 -left-[4px] text-slate-600 rotate-90" />
+                                            </div>
+                                        )}
+                                        <div onClick={() => handleRemoveStep(index)} className={`w-full max-w-lg p-3 rounded-lg border-2 transition-all duration-300 relative cursor-pointer flex items-center gap-3 ${step ? (status === 'success' ? 'bg-green-900/20 border-green-500/50' : (status === 'error' && step.id !== currentLevelData.correctSequence[index].id) ? 'bg-red-900/20 border-red-500/50' : 'bg-slate-800 border-cyan-900/50 hover:border-cyan-500/50 shadow-md') : 'bg-slate-800/30 border-dashed border-slate-600 hover:bg-slate-800/50 h-14 justify-center'}`}>
+                                            {step ? (
+                                                <>
+                                                    <div className={`p-1.5 rounded-md flex-shrink-0 ${step.type === 'decision' ? 'bg-purple-900/50 text-purple-300 rotate-45 transform ml-1' : 'bg-cyan-900/30 text-cyan-300'}`}>
+                                                        <div className={step.type === 'decision' ? '-rotate-45' : ''}>{renderIcon(step.icon, "w-4 h-4")}</div>
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex justify-between items-baseline">
+                                                            <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">{step.type === 'decision' ? 'Decisão' : 'Ação'}</span>
+                                                            <span className="text-[10px] text-slate-600">{index + 1}</span>
+                                                        </div>
+                                                        <h3 className="font-medium text-slate-200 text-sm truncate">{step.label}</h3>
+                                                    </div>
+                                                    {index !== 0 && index !== userSequence.length - 1 && status === 'playing' && (<X size={14} className="text-red-400 opacity-0 group-hover:opacity-100 transition-opacity" />)}
+                                                </>
+                                            ) : (<span className="text-slate-600 text-xs italic">Vazio</span>)}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="absolute bottom-0 left-0 w-full p-4 bg-slate-800 border-t border-slate-700 flex justify-between items-center z-10">
+                                <div className="flex-1 mr-4">
+                                    <p className={`text-sm flex items-center gap-2 ${status === 'success' ? 'text-green-400' : status === 'error' ? 'text-red-400' : 'text-slate-400'}`}>
+                                        {status === 'success' ? <CheckCircle size={16}/> : status === 'error' ? <AlertCircle size={16}/> : <Activity size={16}/>}
+                                        {feedback}
+                                    </p>
+                                </div>
+                                {status === 'playing' && (<button onClick={checkResult} className="bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-2 rounded font-bold flex items-center gap-2 transition-colors shadow-lg shadow-cyan-900/20"><Save size={16} /> Validar</button>)}
+                                {status === 'error' && (<button onClick={() => startLevel(currentLevelIndex)} className="bg-red-600/80 hover:bg-red-500 text-white px-4 py-2 rounded text-sm transition-colors">Tentar Novamente</button>)}
+                                {status === 'success' && (<button onClick={handleNextLevel} className="bg-green-600 hover:bg-green-500 text-white px-6 py-2 rounded font-bold flex items-center gap-2 transition-colors animate-pulse">{currentLevelIndex < LEVELS.length - 1 ? 'Próximo Nível' : 'Gerar Relatório'} <ChevronRight size={16} /></button>)}
+                            </div>
+                        </section>
+
+                        <aside className="lg:col-span-4 space-y-4">
+                            <div className="bg-slate-800 rounded-xl border border-slate-700 p-5 sticky top-4 shadow-xl">
+                                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 border-b border-slate-700 pb-2 flex justify-between">
+                                    <span>Etapas Disponíveis</span><span className="text-cyan-500">{availableSteps.length} Restantes</span>
+                                </h3>
+                                {availableSteps.length === 0 && status === 'playing' && (
+                                    <div className="text-center py-12 text-slate-600 bg-slate-900/50 rounded-lg border border-dashed border-slate-700">
+                                        <CheckCircle className="mx-auto mb-2 opacity-50" size={32} />
+                                        <p className="text-sm">Fluxograma preenchido.</p>
+                                        <p className="text-xs mt-1 text-cyan-500 font-bold animate-pulse">Clique em VALIDAR</p>
+                                    </div>
+                                )}
+                                <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
+                                    {availableSteps.map((step) => (
+                                        <button key={step.id} onClick={() => handleStepClick(step)} disabled={status !== 'playing'} className="w-full bg-slate-700 hover:bg-slate-600 border border-slate-600 hover:border-cyan-500/50 p-3 rounded-lg text-left transition-all hover:translate-x-1 flex items-center gap-3 group">
+                                            <div className="p-2 rounded bg-slate-800 text-slate-400 group-hover:text-cyan-300 transition-colors">{renderIcon(step.icon, "w-4 h-4")}</div>
+                                            <div className="min-w-0">
+                                                <span className="block text-[10px] text-slate-500 uppercase">{step.type === 'decision' ? 'Decisão' : 'Ação'}</span>
+                                                <span className="text-sm font-medium text-slate-200 leading-tight block truncate">{step.label}</span>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="mt-6 p-3 bg-blue-900/20 rounded border border-blue-900/50">
+                                    <h4 className="text-blue-400 text-[10px] font-bold uppercase mb-1 flex items-center gap-1"><Settings size={10} /> Dica Técnica</h4>
+                                    <p className="text-slate-400 text-xs leading-relaxed">
+                                        {currentLevelIndex === 0 && "Lembre-se: Testes de qualidade ocorrem antes do fechamento/embalagem final."}
+                                        {currentLevelIndex === 1 && "Em linhas de envase, não se pode rotular uma garrafa antes de enchê-la e tampá-la."}
+                                        {currentLevelIndex === 2 && "NR-12: A segurança vem primeiro. O bloqueio energético (LOTO) é sempre a etapa #1."}
+                                    </p>
+                                </div>
+                            </div>
+                        </aside>
+                    </main>
+                </div>
+            );
         }
 
-        const data = problems[currentCardIndex];
-        const card = document.createElement('div');
-        card.className = 'problem-card';
-        card.innerHTML = `
-            <div class="card-icon">${data.icon}</div>
-            <div class="card-text">${data.text}</div>
-        `;
-        container.appendChild(card);
-    }
-
-    function makeDecision(choice) {
-        const card = document.querySelector('.problem-card');
-        const data = problems[currentCardIndex];
-        const feedback = document.getElementById('feedback-display');
-
-        // Animação de saída
-        if (choice === 'DP') {
-            card.style.animation = 'slideOutLeft 0.5s forwards';
-        } else {
-            card.style.animation = 'slideOutRight 0.5s forwards';
-        }
-
-        // Validação
-        if (choice === data.type) {
-            score += 100;
-            feedback.innerText = "CORRETO!";
-            feedback.style.color = "var(--success)";
-        } else {
-            feedback.innerText = "ERRO!";
-            feedback.style.color = "var(--error)";
-        }
-
-        feedback.style.opacity = 1;
-        document.getElementById('score').innerText = score;
-
-        setTimeout(() => {
-            feedback.style.opacity = 0;
-            currentCardIndex++;
-            renderCard();
-        }, 500);
-    }
-
-    // RELATÓRIO
-    function generateReport() {
-        const company = document.getElementById('company-select').value;
-        const problem = document.getElementById('problem-select').value;
-        const solution = document.getElementById('solution-text').value;
-
-        if (!company || !solution) {
-            alert("Por favor, preencha todos os campos da consultoria.");
-            return;
-        }
-
-        document.getElementById('res-company').innerText = company;
-        document.getElementById('res-problem').innerText = problem;
-        document.getElementById('res-solution').innerText = solution;
-
-        showScreen('screen-result');
-    }
-
-    // FUNÇÃO DOWNLOAD PDF
-    function downloadPDF() {
-        const element = document.getElementById('report-content');
-        const company = document.getElementById('res-company').innerText;
-        
-        // Opções para o html2pdf
-        const opt = {
-            margin:       0.5,
-            filename:     `Relatorio_Consultoria_${company.replace(/\s+/g, '_')}.pdf`,
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2 },
-            jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
-        };
-
-        // Executa a conversão
-        html2pdf().set(opt).from(element).save();
-    }
-
-</script>
-
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
 </body>
 </html>
